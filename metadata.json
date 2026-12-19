@@ -1,0 +1,6 @@
+{
+  "name": "Leonida Nights",
+  "description": "Mobile-ready 3D open-world Vice coastal action game featuring dual protagonists Lucia & Jason across six Leonida districts, story heists, drivable vehicles, police chases, and touch controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

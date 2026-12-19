@@ -1,0 +1,18 @@
+{
+  "name": "Leonida Nights",
+  "short_name": "Leonida",
+  "description": "3D open-world Vice coastal action game for mobile and desktop.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#110d1b",
+  "theme_color": "#140f1f",
+  "icons": [
+    {
+      "src": "/src/assets/images/leonida_app_icon_1797722864779.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

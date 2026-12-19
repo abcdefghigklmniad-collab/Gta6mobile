@@ -1,0 +1,14 @@
+{
+  "appId": "com.leonidanights.mobile",
+  "appName": "Leonida Nights",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#110d1b",
+    "scrollEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
