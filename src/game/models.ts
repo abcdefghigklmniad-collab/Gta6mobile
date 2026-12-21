@@ -127,13 +127,21 @@ export function createCharacterModel(
   belt.position.set(0, 0.82, 0);
   body.add(belt);
 
-  // Sunglasses visor (iconic Vice detail)
-  const shades = new THREE.Mesh(
-    new THREE.BoxGeometry(0.32, 0.09, 0.06),
-    new THREE.MeshStandardMaterial({ color: 0x111521, roughness: 0.15, metalness: 0.9 })
+  // Face details: keep the eyes unobstructed and use small, natural features.
+  const nose = new THREE.Mesh(
+    new THREE.SphereGeometry(0.035, 7, 6),
+    skinMat
   );
-  shades.position.set(0, 1.75, 0.19);
-  body.add(shades);
+  nose.scale.set(0.82, 1.0, 0.8);
+  nose.position.set(0, 1.705, 0.197);
+  body.add(nose);
+
+  const mouth = new THREE.Mesh(
+    new THREE.BoxGeometry(0.085, 0.014, 0.012),
+    new THREE.MeshStandardMaterial({ color: 0x704b43, roughness: 0.9 })
+  );
+  mouth.position.set(0, 1.645, 0.185);
+  body.add(mouth);
 
   if (who === 'lucia') {
     const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 7), hairMat);
