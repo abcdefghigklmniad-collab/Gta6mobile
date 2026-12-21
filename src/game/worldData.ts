@@ -387,6 +387,8 @@ export function getGroundHeight(x: number, z: number): number {
 }
 
 export function isOnLand(x: number, z: number): boolean {
+  // Timber footbridge from the Keys to the offshore Wild Coast island.
+  if (x >= 121 && x <= 173 && Math.abs(z - 155) <= 3.2) return true;
   // Bridge connects mainland to Keys
   if (Math.abs(x - 28) <= 8 && z >= 96 && z <= 156) {
     return true;
