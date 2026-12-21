@@ -394,6 +394,12 @@ export function isOnLand(x: number, z: number): boolean {
     return true;
   }
   for (const m of LAND_MASSES) {
+    if (m.cx === 225) {
+      const nx = (x - m.cx) / (m.hw - 2);
+      const nz = (z - m.cz) / (m.hd - 2);
+      if (nx * nx + nz * nz <= 0.88) return true;
+      continue;
+    }
     if (
       Math.abs(x - m.cx) <= m.hw - 2 &&
       Math.abs(z - m.cz) <= m.hd - 2
