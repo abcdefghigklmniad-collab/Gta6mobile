@@ -132,9 +132,9 @@ export const DISTRICTS: DistrictInfo[] = [
     name: 'Hole in the Wall',
     subtitle: 'Wild Coast • Mpako River & Coastal Trails',
     color: '#65a765',
-    centerX: 210,
+    centerX: 225,
     centerZ: 155,
-    bounds: { minX: 148, maxX: 272, minZ: 88, maxZ: 224 },
+    bounds: { minX: 165, maxX: 280, minZ: 88, maxZ: 224 },
   },
 ];
 
@@ -163,7 +163,7 @@ export const LAND_MASSES = [
   // Keys lighthouse islet
   { cx: 108, cz: 196, hw: 24, hd: 22, y: 0 },
   // Separate Wild Coast island: intentionally separated from the city by ocean
-  { cx: 210, cz: 155, hw: 62, hd: 70, y: 0 },
+  { cx: 225, cz: 155, hw: 55, hd: 65, y: 0 },
 ];
 
 export const VEHICLE_SPECS: Record<
@@ -268,6 +268,11 @@ export const BUILDINGS: BuildingDef[] = [
   { x: 58, z: 160, w: 14, d: 10, h: 6.8, style: 'bungalow', color: 0xfff3c4, accent: 0x38bdf8 },
   { x: 74, z: 194, w: 12, d: 11, h: 6.5, style: 'bungalow', color: 0xfbd3e9, accent: 0xfb923c },
   { x: 110, z: 196, w: 8, d: 8, h: 28, style: 'lighthouse', color: 0xf8fafc, accent: 0xe63946 },
+
+  // === HOLE IN THE WALL (Wild Coast village) ===
+  { x: 194, z: 177, w: 10, d: 9, h: 5.8, style: 'bungalow', color: 0xb99a72, accent: 0x5e8060 },
+  { x: 214, z: 191, w: 11, d: 9, h: 6.2, style: 'bungalow', color: 0xd0b58b, accent: 0x718b62 },
+  { x: 255, z: 181, w: 10, d: 8, h: 5.5, style: 'bungalow', color: 0xa98b68, accent: 0x647b54 },
 
   // === AMBROSIA & MT. KALAGA (Farmstead barn & silo) ===
   { x: -24, z: -198, w: 18, d: 14, h: 12, style: 'barn', color: 0xa63434, accent: 0xf8fafc },
