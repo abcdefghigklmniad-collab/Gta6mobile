@@ -61,7 +61,7 @@ export function createCharacterModel(
   });
 
   // Legs (pivot at hip y = 0.85)
-  const legGeo = new THREE.BoxGeometry(0.24, 0.72, 0.24);
+  const legGeo = new THREE.CapsuleGeometry(0.12, 0.48, 3, 7);
   const leftLeg = new THREE.Mesh(legGeo, pantsMat);
   leftLeg.position.set(-0.15, 0.46, 0);
   leftLeg.castShadow = true;
@@ -94,7 +94,7 @@ export function createCharacterModel(
   body.add(collar);
 
   // Arms
-  const armGeo = new THREE.BoxGeometry(0.17, 0.58, 0.17);
+  const armGeo = new THREE.CapsuleGeometry(0.085, 0.40, 3, 7);
   const leftArm = new THREE.Mesh(armGeo, who === 'lucia' ? jacketMat : skinMat);
   leftArm.position.set(-0.39, 1.16, 0);
   leftArm.castShadow = true;
@@ -106,10 +106,26 @@ export function createCharacterModel(
   body.add(rightArm);
 
   // Head
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), skinMat);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.16, 8), skinMat);
+  neck.position.set(0, 1.49, 0);
+  body.add(neck);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.205, 12, 10), skinMat);
+  head.scale.set(0.92, 1.08, 0.92);
   head.position.set(0, 1.72, 0);
   head.castShadow = true;
   body.add(head);
+
+  // Subtle facial features keep the low-poly characters readable at phone scale.
+  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x24201e, roughness: 0.6 });
+  for (const eyeX of [-0.075, 0.075]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 5), eyeMat);
+    eye.position.set(eyeX, 1.75, 0.184);
+    body.add(eye);
+  }
+  const belt = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.075, 0.31), new THREE.MeshStandardMaterial({ color: 0x272727, roughness: 0.7 }));
+  belt.position.set(0, 0.82, 0);
+  body.add(belt);
 
   // Sunglasses visor (iconic Vice detail)
   const shades = new THREE.Mesh(
@@ -120,8 +136,9 @@ export function createCharacterModel(
   body.add(shades);
 
   if (who === 'lucia') {
-    const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.42), hairMat);
-    hairTop.position.set(0, 1.9, -0.02);
+    const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 7), hairMat);
+    hairTop.scale.set(1.04, 0.64, 1.02);
+    hairTop.position.set(0, 1.89, -0.015);
     body.add(hairTop);
     const pony = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.16), hairMat);
     pony.position.set(0, 1.66, -0.25);
@@ -130,7 +147,7 @@ export function createCharacterModel(
   } else {
     // Jason tactical cap backwards/brim
     const capMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.7 });
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.42), capMat);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.225, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), capMat);
     cap.position.set(0, 1.92, 0);
     body.add(cap);
     const brim = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.05, 0.2), capMat);
