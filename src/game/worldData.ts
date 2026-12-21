@@ -127,6 +127,15 @@ export const DISTRICTS: DistrictInfo[] = [
     centerZ: -185,
     bounds: { minX: -66, maxX: 145, minZ: -250, maxZ: -120 },
   },
+  {
+    id: 'hole-in-wall',
+    name: 'Hole in the Wall',
+    subtitle: 'Wild Coast • Mpako River & Coastal Trails',
+    color: '#65a765',
+    centerX: 210,
+    centerZ: 155,
+    bounds: { minX: 148, maxX: 272, minZ: 88, maxZ: 224 },
+  },
 ];
 
 export const ROADS: RoadSegment[] = [
@@ -153,6 +162,8 @@ export const LAND_MASSES = [
   { cx: 35, cz: 178, hw: 88, hd: 36, y: 0 },
   // Keys lighthouse islet
   { cx: 108, cz: 196, hw: 24, hd: 22, y: 0 },
+  // Separate Wild Coast island: intentionally separated from the city by ocean
+  { cx: 210, cz: 155, hw: 62, hd: 70, y: 0 },
 ];
 
 export const VEHICLE_SPECS: Record<
