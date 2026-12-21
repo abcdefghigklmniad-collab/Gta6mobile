@@ -416,6 +416,19 @@ export class LeonidaEngine {
     river.position.set(264, 0.08, 125);
     this.scene.add(river);
 
+    // Narrow timber footbridge links the Leonida Keys to the remote Wild Coast island.
+    const timber = new THREE.MeshStandardMaterial({ color: 0x76563a, roughness: 0.94, map: this.textures.concrete, bumpMap: this.textures.concreteBump, bumpScale: 0.035 });
+    const footbridge = new THREE.Mesh(new THREE.BoxGeometry(49, 0.42, 4.6), timber);
+    footbridge.position.set(147, 0.38, 155);
+    footbridge.receiveShadow = true;
+    this.scene.add(footbridge);
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x59432f, roughness: 0.9 });
+    for (const side of [-1, 1]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(49, 0.72, 0.18), railMat);
+      rail.position.set(147, 0.92, 155 + side * 2.2);
+      this.scene.add(rail);
+    }
+
     // Narrow unpaved tracks instead of city streets.
     const dirtMat = new THREE.MeshStandardMaterial({ color: 0x9a7954, map: this.textures.sand, bumpMap: this.textures.sandBump, bumpScale: 0.045, roughness: 1 });
     const trailPaths = [
