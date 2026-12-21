@@ -1,0 +1,148 @@
+name: Build and Release Android APK + iOS IPA
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-android:
+    name: Build installable Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build web game
+        run: npm run build
+
+      - name: Install Capacitor Android
+        run: npm install --no-save --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+
+      - name: Sync native Android project
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Build signed debug APK
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug
+          mkdir -p ../release-assets
+          cp app/build/outputs/apk/debug/app-debug.apk ../release-assets/LeonidaNights-Android.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-android
+          path: release-assets/LeonidaNights-Android.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  build-ios:
+    name: Build unsigned iOS IPA
+    runs-on: macos-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies and build web game
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Install Capacitor iOS
+        run: npm install --no-save --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7
+
+      - name: Sync native iOS project
+        run: |
+          if [ ! -d ios ]; then npx cap add ios; fi
+          npx cap sync ios
+
+      - name: Compile iOS app without distribution signing
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload release-assets
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/App.app
+          (cd Payload && zip -qr ../release-assets/LeonidaNights-iOS-unsigned.ipa App.app)
+          unzip -t release-assets/LeonidaNights-iOS-unsigned.ipa
+
+      - name: Upload iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-ios
+          path: release-assets/LeonidaNights-iOS-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-release:
+    name: Publish both mobile builds to GitHub Releases
+    needs: [build-android, build-ios]
+    if: always() && needs.build-android.result == 'success' && needs.build-ios.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android and iOS build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mobile-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Verify release packages
+        run: |
+          test -s release-assets/LeonidaNights-Android.apk
+          test -s release-assets/LeonidaNights-iOS-unsigned.ipa
+          unzip -t release-assets/LeonidaNights-iOS-unsigned.ipa
+          file release-assets/LeonidaNights-Android.apk release-assets/LeonidaNights-iOS-unsigned.ipa
+
+      - name: Publish both packages
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build-{0}', github.run_number) }}
+          name: Leonida Nights mobile build ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          files: |
+            release-assets/LeonidaNights-Android.apk
+            release-assets/LeonidaNights-iOS-unsigned.ipa
+          generate_release_notes: true
+          fail_on_unmatched_files: true
