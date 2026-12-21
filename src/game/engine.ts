@@ -718,15 +718,17 @@ export class LeonidaEngine {
     const inactiveId: CharacterId = this.activeCharacter === 'lucia' ? 'jason' : 'lucia';
     const inactive = this.playerRigs[inactiveId];
 
-    // Keep both protagonist rigs on the same world transform. This prevents
-    // a character switch from briefly showing the second rig at its old origin.
+    // Explicitly hide both rigs first, then reveal only the active one.
+    // This prevents stale visibility from ever rendering two protagonists together.
+    this.playerRigs.lucia.group.visible = false;
+    this.playerRigs.jason.group.visible = false;
+
     if (active && inactive) {
       inactive.group.position.copy(active.group.position);
       inactive.group.rotation.copy(active.group.rotation);
     }
 
-    this.playerRigs.lucia.group.visible = !inCar && this.activeCharacter === 'lucia';
-    this.playerRigs.jason.group.visible = !inCar && this.activeCharacter === 'jason';
+    if (!inCar && active) active.group.visible = true;
   }
 
   private applyTimeOfDay(t: TimeOfDay) {
