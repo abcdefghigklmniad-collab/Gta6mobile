@@ -258,11 +258,14 @@ export class LeonidaEngine {
     this.renderer.toneMappingExposure = 1.08;
     // Keep mobile thermal load predictable while retaining sharper desktop rendering.
     const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+    // XR-class phones benefit more from a stable frame rate than excess pixel fill.
     this.renderer.setPixelRatio(
-      this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, isTouchDevice ? 1.25 : 1.75)
+      this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, isTouchDevice ? 1.0 : 1.75)
     );
     this.renderer.setSize(w, h);
-    this.renderer.shadowMap.enabled = !this.isSoftwareGl;
+    // Disable real-time shadow-map rendering on touch devices; contact-shadow
+    // textures remain, preserving grounding while removing a major GPU cost.
+    this.renderer.shadowMap.enabled = !this.isSoftwareGl && !isTouchDevice;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.container.appendChild(this.renderer.domElement);
 
@@ -289,7 +292,7 @@ export class LeonidaEngine {
 
     this.keyLight = new THREE.DirectionalLight(0xffb580, 2.2);
     this.keyLight.position.set(120, 95, -80);
-    this.keyLight.castShadow = true;
+    this.keyLight.castShadow = !isTouchDevice;
     this.keyLight.shadow.mapSize.set(isTouchDevice ? 512 : 1024, isTouchDevice ? 512 : 1024);
     const d = 95;
     this.keyLight.shadow.camera.left = -d;
