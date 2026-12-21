@@ -256,8 +256,10 @@ export class LeonidaEngine {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
+    // Keep mobile thermal load predictable while retaining sharper desktop rendering.
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
     this.renderer.setPixelRatio(
-      this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+      this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, isTouchDevice ? 1.25 : 1.75)
     );
     this.renderer.setSize(w, h);
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
@@ -288,7 +290,7 @@ export class LeonidaEngine {
     this.keyLight = new THREE.DirectionalLight(0xffb580, 2.2);
     this.keyLight.position.set(120, 95, -80);
     this.keyLight.castShadow = true;
-    this.keyLight.shadow.mapSize.set(1024, 1024);
+    this.keyLight.shadow.mapSize.set(isTouchDevice ? 512 : 1024, isTouchDevice ? 512 : 1024);
     const d = 95;
     this.keyLight.shadow.camera.left = -d;
     this.keyLight.shadow.camera.right = d;
@@ -322,16 +324,22 @@ export class LeonidaEngine {
     // 2. Land masses (grass/turf core + golden beach skirts)
     const grassMat = new THREE.MeshStandardMaterial({
       map: this.textures.grass,
+      bumpMap: this.textures.grassBump,
+      bumpScale: 0.055,
       roughness: 0.92,
       metalness: 0,
     });
     const sandMat = new THREE.MeshStandardMaterial({
       map: this.textures.sand,
+      bumpMap: this.textures.sandBump,
+      bumpScale: 0.035,
       roughness: 0.88,
       metalness: 0,
     });
     const concMat = new THREE.MeshStandardMaterial({
       map: this.textures.concrete,
+      bumpMap: this.textures.concreteBump,
+      bumpScale: 0.025,
       roughness: 0.86,
       metalness: 0.05,
     });
@@ -430,6 +438,8 @@ export class LeonidaEngine {
       }
       const mat = new THREE.MeshStandardMaterial({
         map: tex,
+        bumpMap: this.textures.roadBump,
+        bumpScale: 0.018,
         roughness: 0.82,
         metalness: 0.05,
         polygonOffset: true,
