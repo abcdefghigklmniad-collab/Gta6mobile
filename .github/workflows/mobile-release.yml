@@ -90,7 +90,7 @@ jobs:
       - name: Compile iOS app without distribution signing
         run: |
           xcodebuild \
-            -project ios/App/App.xcodeproj \
+            -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
