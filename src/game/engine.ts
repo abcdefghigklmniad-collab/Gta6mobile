@@ -361,6 +361,81 @@ export class LeonidaEngine {
       this.scene.add(top);
     }
 
+    // Wild Coast island: Hole in the Wall / esiKhaleni.
+    // The broad landmass is deliberately offshore from the city, with a quiet rural feel.
+    const coastRock = new THREE.MeshStandardMaterial({ color: 0x786b5c, roughness: 0.96, bumpMap: this.textures.concreteBump, bumpScale: 0.12 });
+    const darkRock = new THREE.MeshStandardMaterial({ color: 0x4f5149, roughness: 0.98 });
+    const greenCover = new THREE.MeshStandardMaterial({ color: 0x52794b, map: this.textures.grass, bumpMap: this.textures.grassBump, bumpScale: 0.09, roughness: 1 });
+    const archBase = new THREE.Group();
+    archBase.position.set(238, 0, 112);
+    // Two weathered sandstone shoulders and an eroded natural arch.
+    const leftShoulder = new THREE.Mesh(new THREE.DodecahedronGeometry(9, 1), coastRock);
+    leftShoulder.scale.set(1.1, 1.35, 1.5);
+    leftShoulder.position.set(-10, 7, 0);
+    const rightShoulder = new THREE.Mesh(new THREE.DodecahedronGeometry(9, 1), coastRock);
+    rightShoulder.scale.set(1.15, 1.55, 1.5);
+    rightShoulder.position.set(10, 8, 0);
+    const archRing = new THREE.Mesh(new THREE.TorusGeometry(9.2, 3.1, 9, 28), coastRock);
+    archRing.scale.set(1.35, 1.08, 0.72);
+    archRing.position.set(0, 10.4, 0);
+    archRing.castShadow = true;
+    archBase.add(leftShoulder, rightShoulder, archRing);
+    // Darker weathering bands on the seaward rock face.
+    for (let band = 0; band < 3; band++) {
+      const layer = new THREE.Mesh(new THREE.TorusGeometry(9.15 + band * 0.18, 0.22, 5, 28), darkRock);
+      layer.scale.set(1.35, 1.08, 0.73);
+      layer.position.set(0, 10.4 - band * 0.52, 0.18);
+      archBase.add(layer);
+    }
+    const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(10, 1), greenCover);
+    crown.scale.set(1.45, 0.34, 1.5);
+    crown.position.set(0, 21.2, 0);
+    archBase.add(crown);
+    this.scene.add(archBase);
+    // Solid side shoulders block vehicles; the central opening remains clear.
+    this.colliders.push(
+      { minX: 225, maxX: 231, minZ: 105, maxZ: 119 },
+      { minX: 245, maxX: 251, minZ: 105, maxZ: 119 }
+    );
+
+    // Rolling green coastal headlands, scrub and a small river-mouth channel.
+    for (const [hx, hz, sx, sy, sz] of [
+      [184, 126, 25, 7, 18], [190, 194, 27, 8, 18],
+      [260, 154, 24, 8, 22], [218, 211, 24, 6, 12],
+    ]) {
+      const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 9), greenCover);
+      hill.scale.set(sx, sy, sz);
+      hill.position.set(hx, sy * 0.62, hz);
+      hill.receiveShadow = true;
+      this.scene.add(hill);
+    }
+    const riverMat = new THREE.MeshStandardMaterial({ color: 0x347f83, roughness: 0.24, metalness: 0.12 });
+    const river = new THREE.Mesh(new THREE.PlaneGeometry(16, 56), riverMat);
+    river.rotation.x = -Math.PI / 2;
+    river.rotation.z = 0.18;
+    river.position.set(264, 0.08, 125);
+    this.scene.add(river);
+
+    // Narrow unpaved tracks instead of city streets.
+    const dirtMat = new THREE.MeshStandardMaterial({ color: 0x9a7954, map: this.textures.sand, bumpMap: this.textures.sandBump, bumpScale: 0.045, roughness: 1 });
+    const trailPaths = [
+      [[176, 0.12, 190], [190, 0.12, 178], [207, 0.12, 165], [220, 0.12, 145], [230, 0.12, 126]],
+      [[207, 0.13, 165], [226, 0.13, 176], [247, 0.13, 188], [264, 0.13, 184]],
+      [[190, 0.12, 178], [183, 0.12, 154], [190, 0.12, 132]],
+    ];
+    for (const points of trailPaths) {
+      const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+      const trail = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 1.65, 6, false), dirtMat);
+      trail.receiveShadow = true;
+      this.scene.add(trail);
+    }
+    // Low scrub and scattered coastal trees; sparse placement keeps the island open.
+    for (const [tx, tz, scale] of [[176, 146, 0.8], [188, 207, 0.72], [208, 216, 0.9], [260, 204, 0.8], [267, 143, 0.75], [196, 112, 0.7], [218, 93, 0.72]]) {
+      const shrub = createCypressTree(scale);
+      shrub.position.set(tx, 0, tz);
+      this.scene.add(shrub);
+    }
+
     // Vice Beach wide golden sand strip on east coast
     const viceSand = new THREE.Mesh(new THREE.PlaneGeometry(46, 250), sandMat);
     viceSand.rotation.x = -Math.PI / 2;
@@ -643,6 +718,9 @@ export class LeonidaEngine {
       { axis: 'x', fixed: 10, min: -45, max: 75 },
       { axis: 'x', fixed: -10, min: -45, max: 75 },
       { axis: 'z', fixed: 38, min: -65, max: 60 },
+      // Wild Coast village footpaths (small number of walkers, away from traffic).
+      { axis: 'z', fixed: 205, min: 145, max: 195 },
+      { axis: 'x', fixed: 184, min: 174, max: 220 },
       { axis: 'z', fixed: -46, min: -75, max: 65 },
       { axis: 'x', fixed: 186, min: -10, max: 75 },
     ];
