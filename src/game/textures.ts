@@ -6,6 +6,10 @@ export interface ProceduralTextures {
   sand: THREE.CanvasTexture;
   grass: THREE.CanvasTexture;
   concrete: THREE.CanvasTexture;
+  sandBump: THREE.CanvasTexture;
+  grassBump: THREE.CanvasTexture;
+  concreteBump: THREE.CanvasTexture;
+  roadBump: THREE.CanvasTexture;
   windowGlass: THREE.CanvasTexture;
   artDecoFacade: THREE.CanvasTexture;
   container: THREE.CanvasTexture;
@@ -96,6 +100,21 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   const roadH = buildRoad(false);
   const roadV = buildRoad(true);
 
+  // Tileable grayscale micro-height maps add subtle PBR surface relief.
+  const makeHeight = (base: number, spread: number, scale = 1) => {
+    const [canvas, ctx] = makeCanvas(256, 256);
+    ctx.fillStyle = `rgb(${base},${base},${base})`;
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 5200; i++) {
+      const v = Math.max(0, Math.min(255, base + (Math.random() - 0.5) * spread));
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      const size = Math.random() * 2.2 + 0.5;
+      ctx.fillRect(Math.random() * 256, Math.random() * 256, size * scale, size * scale);
+    }
+    return track(finalizeTexture(canvas, aniso, 1, 1, false));
+  };
+  const roadBump = makeHeight(128, 48, 1.1);
+
   // Beach sand texture
   const [sandC, sCtx] = makeCanvas(256, 256);
   sCtx.fillStyle = '#e8cf9d';
@@ -109,6 +128,7 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
     sCtx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
   }
   const sand = track(finalizeTexture(sandC, aniso, 6, 14, true));
+  const sandBump = makeHeight(128, 34, 1.25);
 
   // Tropical grass / wetlands turf
   const [grassC, gCtx] = makeCanvas(256, 256);
@@ -120,6 +140,7 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
     gCtx.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
   }
   const grass = track(finalizeTexture(grassC, aniso, 16, 16, true));
+  const grassBump = makeHeight(128, 64, 1.6);
 
   // Harbor concrete
   const [concC, cCtx] = makeCanvas(256, 256);
@@ -143,6 +164,7 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
     cCtx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
   }
   const concrete = track(finalizeTexture(concC, aniso, 6, 6, true));
+  const concreteBump = makeHeight(128, 24, 1.0);
 
   // Skyscraper window facade
   const [winC, wCtx] = makeCanvas(256, 256);
@@ -269,6 +291,10 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
     sand,
     grass,
     concrete,
+    sandBump,
+    grassBump,
+    concreteBump,
+    roadBump,
     windowGlass,
     artDecoFacade,
     container,
