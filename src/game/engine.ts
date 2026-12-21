@@ -704,6 +704,17 @@ export class LeonidaEngine {
 
   private syncCharacterVisibility() {
     const inCar = Boolean(this.activeVehicle);
+    const active = this.playerRigs[this.activeCharacter];
+    const inactiveId: CharacterId = this.activeCharacter === 'lucia' ? 'jason' : 'lucia';
+    const inactive = this.playerRigs[inactiveId];
+
+    // Keep both protagonist rigs on the same world transform. This prevents
+    // a character switch from briefly showing the second rig at its old origin.
+    if (active && inactive) {
+      inactive.group.position.copy(active.group.position);
+      inactive.group.rotation.copy(active.group.rotation);
+    }
+
     this.playerRigs.lucia.group.visible = !inCar && this.activeCharacter === 'lucia';
     this.playerRigs.jason.group.visible = !inCar && this.activeCharacter === 'jason';
   }
