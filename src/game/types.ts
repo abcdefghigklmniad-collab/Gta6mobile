@@ -12,7 +12,8 @@ export type DistrictId =
   | 'keys'
   | 'grassrivers'
   | 'port-gellhorn'
-  | 'kalaga';
+  | 'kalaga'
+  | 'hole-in-wall';
 
 export interface DistrictInfo {
   id: DistrictId;
