@@ -120,7 +120,7 @@ export function createCharacterModel(
   const eyeMat = new THREE.MeshStandardMaterial({ color: 0x24201e, roughness: 0.6 });
   for (const eyeX of [-0.075, 0.075]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 5), eyeMat);
-    eye.position.set(eyeX, 1.75, 0.184);
+    eye.position.set(eyeX, 1.75, 0.198);
     body.add(eye);
   }
   const belt = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.075, 0.31), new THREE.MeshStandardMaterial({ color: 0x272727, roughness: 0.7 }));
@@ -140,7 +140,7 @@ export function createCharacterModel(
     new THREE.BoxGeometry(0.085, 0.014, 0.012),
     new THREE.MeshStandardMaterial({ color: 0x704b43, roughness: 0.9 })
   );
-  mouth.position.set(0, 1.645, 0.185);
+  mouth.position.set(0, 1.645, 0.198);
   body.add(mouth);
 
   if (who === 'lucia') {
