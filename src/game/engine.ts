@@ -348,6 +348,36 @@ export class LeonidaEngine {
     });
 
     for (const m of LAND_MASSES) {
+      if (m.cx === 225) {
+        // Irregular shoreline for the Wild Coast island instead of a rectangular slab.
+        const outline = [
+          [-0.78, -0.25], [-0.62, -0.72], [-0.18, -0.94], [0.34, -0.86],
+          [0.76, -0.55], [0.94, -0.12], [0.82, 0.42], [0.48, 0.82],
+          [0.02, 0.96], [-0.46, 0.78], [-0.86, 0.42], [-0.98, 0.02],
+        ];
+        const makeCoastShape = (scale: number) => {
+          const shape = new THREE.Shape();
+          outline.forEach(([px, pz], index) => {
+            const x = px * m.hw * scale;
+            const y = -pz * m.hd * scale;
+            if (index === 0) shape.moveTo(x, y);
+            else shape.lineTo(x, y);
+          });
+          shape.closePath();
+          const geometry = new THREE.ShapeGeometry(shape, 2);
+          geometry.rotateX(-Math.PI / 2);
+          return geometry;
+        };
+        const beach = new THREE.Mesh(makeCoastShape(1.12), sandMat);
+        beach.position.set(m.cx, -0.48, m.cz);
+        beach.receiveShadow = true;
+        this.scene.add(beach);
+        const top = new THREE.Mesh(makeCoastShape(0.98), grassMat);
+        top.position.set(m.cx, -0.42, m.cz);
+        top.receiveShadow = true;
+        this.scene.add(top);
+        continue;
+      }
       // Sandy outer apron
       const beach = new THREE.Mesh(
         new THREE.BoxGeometry(m.hw * 2 + 12, 1.0, m.hd * 2 + 12),
